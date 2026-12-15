@@ -1,0 +1,84 @@
+---
+import type { CursoPublicoDTO } from '../api/dto/curso.dto';
+import { getCursosPublicos } from '../api/queries/cursos/getCursos.query';
+
+Astro.response.headers.set('Cache-Control', 'no-store');
+
+const ssrDate = new Date();
+const ssrIso = ssrDate.toISOString();
+const ssrLabel = new Intl.DateTimeFormat('es-AR', {
+  dateStyle: 'short',
+  timeStyle: 'medium',
+  timeZone: 'America/Argentina/Buenos_Aires',
+}).format(ssrDate);
+
+const priceFormatter = new Intl.NumberFormat('es-AR', {
+  style: 'currency',
+  currency: 'ARS',
+  maximumFractionDigits: 0,
+});
+
+let cursos: CursoPublicoDTO[] = [];
+let errorCarga = false;
+
+try {
+  cursos = await getCursosPublicos(Astro.locals.runtime?.env);
+} catch {
+  errorCarga = true;
+}
+---
+
+<div class="island-meta">
+  <span class="badge badge-ssr">
+    SSR en vivo · <time class="mono" datetime={ssrIso}>{ssrLabel}</time>
+  </span>
+  <span class="muted">
+    {cursos.length} {cursos.length === 1 ? 'curso activo' : 'cursos activos'}
+  </span>
+</div>
+
+{errorCarga ? (
+  <p class="alert alert-error" role="alert">
+    No pudimos cargar los cursos en este momento. Intentá recargar la página.
+  </p>
+) : cursos.length === 0 ? (
+  <p class="card muted">Por el momento no hay cursos activos disponibles.</p>
+) : (
+  <div class="cursos-grid">
+    {cursos.map((curso) => (
+      <article class="card curso-card">
+        <header class="curso-header">
+          <h3>{curso.nombre}</h3>
+          <span class="badge badge-ok">{priceFormatter.format(curso.precio)}/mes</span>
+        </header>
+        {curso.descripcion && <p class="curso-desc muted">{curso.descripcion}</p>}
+        <dl class="curso-datos">
+          <div><dt>Días</dt><dd>{curso.diasTexto}</dd></div>
+          <div><dt>Horario</dt><dd>{curso.horarioTexto} ({curso.duracionMinutos} min)</dd></div>
+          <div><dt>Cupo máximo</dt><dd>{curso.cupoMaximo} personas</dd></div>
+        </dl>
+      </article>
+    ))}
+  </div>
+)}
+
+<style>
+  .island-meta {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 0.75rem; margin-block-end: 1.25rem;
+  }
+  .cursos-grid {
+    display: grid; gap: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .curso-card { display: grid; gap: 0.85rem; align-content: start; container-type: inline-size; }
+  .curso-header { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 0.5rem; }
+  .curso-desc { font-size: 0.95rem; }
+  .curso-datos {
+    display: grid; gap: 0.45rem; margin: 0; padding-block-start: 0.75rem;
+    border-block-start: 1px solid var(--color-border); font-size: 0.92rem;
+  }
+  .curso-datos div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 0.75rem; }
+  .curso-datos dt { color: var(--color-text-muted); font-weight: 600; }
+  .curso-datos dd { margin: 0; font-weight: 500; text-align: end; }
+</style>
