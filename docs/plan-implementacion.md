@@ -15,6 +15,31 @@
 
 ---
 
+## Estado del Plan (`Done` / `To Do`)
+
+### Done
+- [x] **T01** — Inicializar proyecto Astro + adaptador Cloudflare
+- [x] **T02** — Proyecto en Supabase, esquema SQL endurecido y seed
+- [x] **T03** — Infraestructura del minibackend (`config/`, `errors/`) y middleware de seguridad
+- [x] **T04** — DTOs público/admin y mappers de entrada/salida de cursos
+- [x] **T05** — Validadores de reglas de negocio de cursos y anti-Mass Assignment (TDD)
+- [x] **T06** — Queries de lectura de cursos con proyección explícita
+- [x] **T07** — Queries de escritura de cursos con mappers de entrada
+- [x] **T08** — Crypto timing-safe PBKDF2/HMAC y `requestGuard` (TDD)
+- [x] **T09** — DTOs, validador y queries de usuario *(pendiente de auditoría y merge en `dev-T09`)*
+
+### To Do
+- [ ] **T10** — Servicio `auth.service` y sesión `HttpOnly` revocable
+- [ ] **T11** — Endpoints HTTP `/api/auth/login` y `/api/auth/logout`
+- [ ] **T12** — Controladores HTTP de `/api/cursos` (público) y `/api/admin/cursos` (admin)
+- [ ] **T13** — Layout base y CSS puro
+- [ ] **T14** — Landing SSG (`/`) y Server Island SSR
+- [ ] **T15** — Gate de login SSR en `/admin`
+- [ ] **T16** — Panel CRUD de cursos en `/admin` (anti-XSS)
+- [ ] **T17** — `README.md` y verificación final de producción y seguridad
+
+---
+
 ## Mapa de Tasks (17 commits pequeños)
 
 | # | Commit sugerido | Archivos principales | Est. líneas | Skills / MCP / TDD | Verificación |
