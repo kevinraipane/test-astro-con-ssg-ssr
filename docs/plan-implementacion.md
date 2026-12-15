@@ -30,9 +30,9 @@
 - [x] **T10** — Servicio `auth.service` y sesión `HttpOnly` revocable
 - [x] **T11** — Endpoints HTTP `/api/auth/login` y `/api/auth/logout`
 - [x] **T12** — Controladores HTTP de `/api/cursos` (público) y `/api/admin/cursos` (admin)
+- [x] **T13** — Layout base y CSS puro
 
 ### To Do
-- [ ] **T13** — Layout base y CSS puro
 - [ ] **T14** — Landing SSG (`/`) y Server Island SSR
 - [ ] **T15** — Gate de login SSR en `/admin`
 - [ ] **T16** — Panel CRUD de cursos en `/admin` (anti-XSS)
