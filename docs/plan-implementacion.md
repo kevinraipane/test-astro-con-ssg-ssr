@@ -26,10 +26,10 @@
 - [x] **T06** — Queries de lectura de cursos con proyección explícita
 - [x] **T07** — Queries de escritura de cursos con mappers de entrada
 - [x] **T08** — Crypto timing-safe PBKDF2/HMAC y `requestGuard` (TDD)
-- [x] **T09** — DTOs, validador y queries de usuario *(pendiente de auditoría y merge en `dev-T09`)*
+- [x] **T09** — DTOs, validador y queries de usuario
+- [x] **T10** — Servicio `auth.service` y sesión `HttpOnly` revocable
 
 ### To Do
-- [ ] **T10** — Servicio `auth.service` y sesión `HttpOnly` revocable
 - [ ] **T11** — Endpoints HTTP `/api/auth/login` y `/api/auth/logout`
 - [ ] **T12** — Controladores HTTP de `/api/cursos` (público) y `/api/admin/cursos` (admin)
 - [ ] **T13** — Layout base y CSS puro
