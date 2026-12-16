@@ -34,9 +34,10 @@
 - [x] **T14** — Landing SSG (`/`) y Server Island SSR
 - [x] **T15** — Gate de login SSR en `/admin`
 - [x] **T16** — Panel CRUD de cursos en `/admin` (anti-XSS)
+- [x] **T17** — `README.md` y verificación final de producción y seguridad
 
 ### To Do
-- [ ] **T17** — `README.md` y verificación final de producción y seguridad
+*(Todas las tasks del plan han sido completadas)*
 
 ---
 
