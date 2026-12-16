@@ -6,7 +6,7 @@
 - **Repositorio GitHub:** https://github.com/kevinraipane/test-astro-con-ssg-ssr
 - **Documentación:** carpeta `/docs` (`arquitectura.md`, `reglas-de-negocio-y-bd.md`, `autenticacion-admin.md`, `plan-implementacion.md`) + `README.md` orientado a GitHub
 - **Estilos:** **CSS puro** (sin Tailwind ni librerías CSS externas) y renderizado cliente seguro (prohibido `innerHTML` con datos de API)
-- **Base de datos:** proyecto nuevo en **Supabase** vía MCP (organización: **`ARK dev`**, nombre: `taller-ceramica-ssg-ssr`, región: `sa-east-1`)
+- **Base de datos:** proyecto nuevo en **Supabase** vía MCP (organización: `<tu-organizacion>`, nombre: `taller-ceramica-ssg-ssr`, región: `sa-east-1`)
 - **Alcance de datos:** tabla **`public.cursos`** (reglas realistas en doble capa incluyendo función `dias_sin_duplicados`, horario sin segundos y privilegios mínimos por columna) + tabla **`public.usuarios`** (1 usuario `admin` con clave robusta, `session_version`, `intentos_fallidos`, `bloqueado_hasta` y RLS cerrado)
 - **Autenticación y seguridad OWASP API:** `src/api/services/auth.service.ts` (PBKDF2 timing-safe + hash *dummy* + lockout), cookie `__Host-taller_session` (`HttpOnly`, `SameSite=Strict`, revocable vía `session_version`), `requestGuard.ts` (CSRF `Origin`, `415`, `413`, `405`) y `src/middleware.ts` (cabeceras de seguridad + `Cache-Control: no-store`)
 - **Namespaces HTTP separados:** `/api/cursos/*` (solo lectura pública + `CursoPublicoDTO`), `/api/admin/cursos/*` (CRUD admin + `CursoAdminDTO`) y `/api/auth/*` (login/logout)
@@ -77,7 +77,7 @@
 ### T02 — Proyecto en Supabase, esquema SQL endurecido y seed
 > [!IMPORTANT]
 > **Confirmación previa para Supabase MCP:**
-> - **Organización:** `ARK dev`
+> - **Organización:** `<tu-organizacion>`
 > - **Nombre:** `taller-ceramica-ssg-ssr`
 > - **Región:** `sa-east-1` (São Paulo)
 
