@@ -1,0 +1,106 @@
+---
+import CursosDinamicos from '../components/CursosDinamicos.astro';
+import Layout from '../layouts/Layout.astro';
+
+const buildDate = new Date();
+const buildIso = buildDate.toISOString();
+const buildLabel = new Intl.DateTimeFormat('es-AR', {
+  dateStyle: 'short',
+  timeStyle: 'medium',
+  timeZone: 'America/Argentina/Buenos_Aires',
+}).format(buildDate);
+---
+
+<Layout
+  title="Inicio"
+  description="Taller de Cerámica artesanal — Landing SSG con catálogo de cursos SSR en vivo."
+  currentPath="/"
+>
+  <section class="hero card" aria-labelledby="hero-titulo">
+    <div class="hero-badges">
+      <span class="badge badge-ssg">
+        SSG congelado · <time class="mono" datetime={buildIso}>{buildLabel}</time>
+      </span>
+    </div>
+    <h1 id="hero-titulo">Taller de Cerámica Artesanal</h1>
+    <p class="muted">
+      Clases presenciales en grupos reducidos de torno, modelado y esmaltado. Esta portada se compila
+      estáticamente (SSG), mientras la grilla de cursos consulta Supabase en vivo en cada visita (SSR).
+    </p>
+    <div class="hero-actions">
+      <a href="#cursos" class="btn btn-primary">Ver cursos disponibles</a>
+      <a href="/admin" class="btn">Gestionar en /admin</a>
+    </div>
+  </section>
+
+  <section id="cursos" class="seccion" aria-labelledby="cursos-titulo">
+    <header class="seccion-header">
+      <h2 id="cursos-titulo">Cursos y Horarios Disponibles</h2>
+      <p class="muted">Datos leídos desde Supabase mediante un Server Island (<code>server:defer</code>).</p>
+    </header>
+
+    <CursosDinamicos server:defer>
+      <div slot="fallback" class="skeleton-wrap">
+        <p class="visually-hidden" role="status">Cargando cursos disponibles...</p>
+        <div class="skeleton-grid" aria-busy="true" aria-hidden="true">
+          {[0, 1, 2].map(() => (
+            <article class="card skeleton-card">
+              <div class="sk-line sk-title"></div>
+              <div class="sk-line sk-text"></div>
+              <div class="sk-line sk-text sk-short"></div>
+              <div class="sk-line sk-meta"></div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </CursosDinamicos>
+  </section>
+
+  <section class="seccion info-grid" aria-labelledby="info-titulo">
+    <h2 id="info-titulo" class="visually-hidden">Información del taller</h2>
+    <article class="card">
+      <h3>Horarios y Ubicación</h3>
+      <p class="muted">
+        Lunes a sábado de 08:00 a 22:00 hs · Barrio Almagro, CABA. Todos los materiales y horneadas incluidos.
+      </p>
+    </article>
+    <article class="card">
+      <h3>Cómo comprobar SSG + SSR</h3>
+      <p class="muted">
+        Recargá esta página (<code>F5</code>): el badge <strong>SSG</strong> mantiene la hora de build y el badge
+        <strong>SSR</strong> se actualiza en cada visita. Editá un curso en <a href="/admin">/admin</a> para verlo al instante.
+      </p>
+    </article>
+  </section>
+</Layout>
+
+<style>
+  .hero { display: grid; gap: 1rem; padding: clamp(1.25rem, 1rem + 1.5vw, 2.25rem); }
+  .hero-badges, .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .seccion { margin-block-start: clamp(2rem, 1.5rem + 2vw, 3rem); }
+  .seccion-header { display: grid; gap: 0.35rem; margin-block-end: 1.25rem; }
+  .info-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+  .info-grid h3 { margin-block-end: 0.5rem; }
+  .skeleton-grid {
+    --sk-tone: color-mix(in oklab, var(--color-surface) 84%, var(--color-text));
+    --sk-hi: color-mix(in oklab, var(--color-surface) 94%, var(--color-text));
+    display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .skeleton-card { display: grid; gap: 0.75rem; min-block-size: 13.5rem; align-content: start; }
+  .sk-line { block-size: 1rem; border-radius: var(--radius-sm); background-color: var(--sk-tone); }
+  .sk-title { block-size: 1.35rem; inline-size: 72%; }
+  .sk-text { inline-size: 100%; }
+  .sk-short { inline-size: 62%; }
+  .sk-meta { block-size: 3.5rem; margin-block-start: 0.5rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sk-line {
+      background-image: linear-gradient(110deg, transparent 30%, var(--sk-hi) 50%, transparent 70%);
+      background-size: 200% 100%;
+      animation: sk-shimmer 1.6s linear infinite;
+    }
+    @keyframes sk-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  }
+  @media (forced-colors: active) {
+    .sk-line { forced-color-adjust: none; background: GrayText; animation: none; }
+  }
+</style>

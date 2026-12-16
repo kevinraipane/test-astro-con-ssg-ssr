@@ -1,0 +1,84 @@
+---
+import {
+  mapToUsuarioSesionPublicaDTO,
+  type UsuarioSesionPublicaDTO,
+} from '../api/dto/usuario.dto';
+import { getSessionFromRequest } from '../api/security/session';
+import AdminCursosPanel from '../components/AdminCursosPanel.astro';
+import AdminLoginForm from '../components/AdminLoginForm.astro';
+import Layout from '../layouts/Layout.astro';
+
+export const prerender = false;
+
+Astro.response.headers.set('Cache-Control', 'no-store');
+
+let adminPublico: UsuarioSesionPublicaDTO | null = null;
+let errorVerificacion = false;
+
+try {
+  const sesion = await getSessionFromRequest(Astro.request, Astro.locals.runtime?.env);
+  if (sesion && sesion.rol === 'admin') {
+    adminPublico = mapToUsuarioSesionPublicaDTO(sesion);
+  }
+} catch {
+  console.error(JSON.stringify({ level: 'error', event: 'admin_session_check_failed' }));
+  errorVerificacion = true;
+}
+---
+
+<Layout
+  title="Administración"
+  description="Panel administrativo protegido con sesión SSR revocable."
+  currentPath="/admin"
+>
+  {adminPublico ? (
+    <div class="admin-shell">
+      <header class="card admin-header">
+        <div class="admin-identity">
+          <div class="admin-badges">
+            <span class="badge badge-ssr">SSR protegido</span>
+            <span class="badge badge-ok">{adminPublico.rol}</span>
+          </div>
+          <h1>Panel de Administración</h1>
+          <p class="muted">
+            Sesión verificada en servidor como <strong>{adminPublico.nombre}</strong>.
+          </p>
+        </div>
+
+        <div class="admin-actions">
+          <a href="/" class="btn">Ver portada (/)</a>
+          <button type="button" id="admin-logout-btn" class="btn btn-primary">
+            Cerrar sesión
+          </button>
+        </div>
+      </header>
+
+      <p id="logout-alert" class="alert alert-error" role="alert" hidden></p>
+
+      <AdminCursosPanel />
+
+      <script type="module" src="/scripts/admin-logout.js"></script>
+    </div>
+  ) : (
+    <div class="admin-gate">
+      {errorVerificacion && (
+        <p class="alert alert-error gate-alert" role="alert">
+          No se pudo verificar la sesión en este momento. Intentá nuevamente en unos instantes.
+        </p>
+      )}
+      <AdminLoginForm />
+    </div>
+  )}
+</Layout>
+
+<style>
+  .admin-shell { display: grid; gap: 1.25rem; }
+  .admin-header {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 1rem;
+  }
+  .admin-identity { display: grid; gap: 0.4rem; }
+  .admin-badges, .admin-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+  .admin-gate { display: grid; gap: 1rem; }
+  .gate-alert { inline-size: min(100%, 28rem); margin-inline: auto; }
+</style>
