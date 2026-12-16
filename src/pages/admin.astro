@@ -1,0 +1,90 @@
+---
+import {
+  mapToUsuarioSesionPublicaDTO,
+  type UsuarioSesionPublicaDTO,
+} from '../api/dto/usuario.dto';
+import { getSessionFromRequest } from '../api/security/session';
+import AdminLoginForm from '../components/AdminLoginForm.astro';
+import Layout from '../layouts/Layout.astro';
+
+export const prerender = false;
+
+Astro.response.headers.set('Cache-Control', 'no-store');
+
+let adminPublico: UsuarioSesionPublicaDTO | null = null;
+let errorVerificacion = false;
+
+try {
+  const sesion = await getSessionFromRequest(Astro.request, Astro.locals.runtime?.env);
+  if (sesion && sesion.rol === 'admin') {
+    adminPublico = mapToUsuarioSesionPublicaDTO(sesion);
+  }
+} catch {
+  console.error(JSON.stringify({ level: 'error', event: 'admin_session_check_failed' }));
+  errorVerificacion = true;
+}
+---
+
+<Layout
+  title="Administración"
+  description="Panel administrativo protegido con sesión SSR revocable."
+  currentPath="/admin"
+>
+  {adminPublico ? (
+    <div class="admin-shell">
+      <header class="card admin-header">
+        <div class="admin-identity">
+          <div class="admin-badges">
+            <span class="badge badge-ssr">SSR protegido</span>
+            <span class="badge badge-ok">{adminPublico.rol}</span>
+          </div>
+          <h1>Panel de Administración</h1>
+          <p class="muted">
+            Sesión verificada en servidor como <strong>{adminPublico.nombre}</strong>.
+          </p>
+        </div>
+
+        <div class="admin-actions">
+          <a href="/" class="btn">Ver portada (/)</a>
+          <button type="button" id="admin-logout-btn" class="btn btn-primary">
+            Cerrar sesión
+          </button>
+        </div>
+      </header>
+
+      <p id="logout-alert" class="alert alert-error" role="alert" hidden></p>
+
+      <section class="card admin-placeholder" aria-labelledby="admin-cursos-titulo">
+        <h2 id="admin-cursos-titulo">Gestión de Cursos</h2>
+        <p class="muted">
+          Sesión administrativa activa. En <strong>T16</strong> se integrará aquí el panel CRUD
+          completo conectado a <code>/api/admin/cursos</code>.
+        </p>
+      </section>
+
+      <script type="module" src="/scripts/admin-logout.js"></script>
+    </div>
+  ) : (
+    <div class="admin-gate">
+      {errorVerificacion && (
+        <p class="alert alert-error gate-alert" role="alert">
+          No se pudo verificar la sesión en este momento. Intentá nuevamente en unos instantes.
+        </p>
+      )}
+      <AdminLoginForm />
+    </div>
+  )}
+</Layout>
+
+<style>
+  .admin-shell { display: grid; gap: 1.25rem; }
+  .admin-header {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 1rem;
+  }
+  .admin-identity { display: grid; gap: 0.4rem; }
+  .admin-badges, .admin-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+  .admin-placeholder { display: grid; gap: 0.5rem; }
+  .admin-gate { display: grid; gap: 1rem; }
+  .gate-alert { inline-size: min(100%, 28rem); margin-inline: auto; }
+</style>

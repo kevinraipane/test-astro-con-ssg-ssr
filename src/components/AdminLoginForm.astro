@@ -1,0 +1,81 @@
+---
+---
+
+<section class="card login-card" aria-labelledby="admin-login-titulo">
+  <header class="login-header">
+    <span class="badge badge-ssr">SSR protegido</span>
+    <h1 id="admin-login-titulo">Acceso Administrativo</h1>
+    <p class="muted">
+      Iniciá sesión con tu cuenta de administración para gestionar los cursos del taller.
+    </p>
+  </header>
+
+  <form id="admin-login-form" class="login-form" method="post" action="/api/auth/login" novalidate>
+    <p id="login-alert" class="alert alert-error" role="alert" hidden></p>
+
+    <div class="field">
+      <label for="login-identificador">Identificador <span aria-hidden="true">*</span></label>
+      <input
+        id="login-identificador"
+        name="identificador"
+        type="text"
+        autocomplete="username"
+        autocorrect="off"
+        autocapitalize="none"
+        spellcheck="false"
+        enterkeyhint="next"
+        minlength="3"
+        maxlength="120"
+        required
+        aria-describedby="login-identificador-error"
+      />
+      <p id="login-identificador-error" class="field-error" hidden></p>
+    </div>
+
+    <div class="field">
+      <label for="login-password">Contraseña <span aria-hidden="true">*</span></label>
+      <div class="password-wrap">
+        <input
+          id="login-password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          enterkeyhint="done"
+          minlength="1"
+          maxlength="128"
+          required
+          aria-describedby="login-password-error"
+        />
+        <button
+          id="toggle-password"
+          type="button"
+          class="btn password-toggle"
+          aria-pressed="false"
+          aria-controls="login-password"
+        >
+          Mostrar
+        </button>
+      </div>
+      <p id="login-password-error" class="field-error" hidden></p>
+    </div>
+
+    <button id="login-submit" type="submit" class="btn btn-primary login-submit">
+      Iniciar sesión
+    </button>
+  </form>
+</section>
+
+<script type="module" src="/scripts/admin-login.js"></script>
+
+<style>
+  .login-card {
+    inline-size: min(100%, 28rem); margin-inline: auto;
+    display: grid; gap: 1.25rem; padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+  }
+  .login-header { display: grid; gap: 0.5rem; justify-items: start; }
+  .login-form { display: grid; gap: 1rem; }
+  .password-wrap { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; }
+  .password-toggle { white-space: nowrap; }
+  .login-submit { inline-size: 100%; }
+  .field :where(input):user-invalid { border-color: var(--color-error); }
+</style>

@@ -32,9 +32,9 @@
 - [x] **T12** — Controladores HTTP de `/api/cursos` (público) y `/api/admin/cursos` (admin)
 - [x] **T13** — Layout base y CSS puro
 - [x] **T14** — Landing SSG (`/`) y Server Island SSR
+- [x] **T15** — Gate de login SSR en `/admin`
 
 ### To Do
-- [ ] **T15** — Gate de login SSR en `/admin`
 - [ ] **T16** — Panel CRUD de cursos en `/admin` (anti-XSS)
 - [ ] **T17** — `README.md` y verificación final de producción y seguridad
 
