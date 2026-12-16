@@ -4,6 +4,7 @@ import {
   type UsuarioSesionPublicaDTO,
 } from '../api/dto/usuario.dto';
 import { getSessionFromRequest } from '../api/security/session';
+import AdminCursosPanel from '../components/AdminCursosPanel.astro';
 import AdminLoginForm from '../components/AdminLoginForm.astro';
 import Layout from '../layouts/Layout.astro';
 
@@ -54,13 +55,7 @@ try {
 
       <p id="logout-alert" class="alert alert-error" role="alert" hidden></p>
 
-      <section class="card admin-placeholder" aria-labelledby="admin-cursos-titulo">
-        <h2 id="admin-cursos-titulo">Gestión de Cursos</h2>
-        <p class="muted">
-          Sesión administrativa activa. En <strong>T16</strong> se integrará aquí el panel CRUD
-          completo conectado a <code>/api/admin/cursos</code>.
-        </p>
-      </section>
+      <AdminCursosPanel />
 
       <script type="module" src="/scripts/admin-logout.js"></script>
     </div>
@@ -84,7 +79,6 @@ try {
   }
   .admin-identity { display: grid; gap: 0.4rem; }
   .admin-badges, .admin-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
-  .admin-placeholder { display: grid; gap: 0.5rem; }
   .admin-gate { display: grid; gap: 1rem; }
   .gate-alert { inline-size: min(100%, 28rem); margin-inline: auto; }
 </style>

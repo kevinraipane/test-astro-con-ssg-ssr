@@ -1,0 +1,265 @@
+---
+import { DIAS_SEMANA_VALIDOS } from '../api/dto/curso.dto';
+---
+
+<section id="admin-cursos-panel" class="admin-panel" aria-labelledby="admin-cursos-titulo">
+  <div class="panel-grid">
+    <section class="card form-section" aria-labelledby="curso-form-titulo">
+      <div class="section-head">
+        <h2 id="curso-form-titulo">Nuevo curso</h2>
+        <button type="button" id="curso-cancel-edit" class="btn btn-sm" hidden>
+          Cancelar edición
+        </button>
+      </div>
+
+      <p id="curso-form-alert" class="alert alert-error" role="alert" hidden></p>
+      <p id="curso-form-status" class="alert alert-ok" role="status" aria-live="polite" hidden></p>
+
+      <form
+        id="admin-curso-form"
+        class="curso-form"
+        method="post"
+        action="/api/admin/cursos"
+        aria-labelledby="curso-form-titulo"
+        novalidate
+      >
+        <div class="field">
+          <label for="curso-nombre">Nombre <span aria-hidden="true">*</span></label>
+          <input
+            id="curso-nombre"
+            name="nombre"
+            type="text"
+            minlength="3"
+            maxlength="80"
+            required
+            enterkeyhint="next"
+            aria-describedby="curso-nombre-help curso-nombre-error"
+          />
+          <p id="curso-nombre-help" class="field-help">Entre 3 y 80 caracteres.</p>
+          <p id="curso-nombre-error" class="field-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="curso-descripcion">Descripción</label>
+          <textarea
+            id="curso-descripcion"
+            name="descripcion"
+            rows="3"
+            maxlength="300"
+            aria-describedby="curso-descripcion-help curso-descripcion-error"
+          ></textarea>
+          <p id="curso-descripcion-help" class="field-help">
+            Opcional, hasta 300 caracteres (sin saltos de línea).
+          </p>
+          <p id="curso-descripcion-error" class="field-error" hidden></p>
+        </div>
+
+        <fieldset class="dias-fieldset" aria-describedby="curso-dias-error">
+          <legend>Días de cursado <span aria-hidden="true">*</span></legend>
+          <div class="dias-grid">
+            {DIAS_SEMANA_VALIDOS.map((dia, index) => (
+              <div class="check-item">
+                <input
+                  id={`curso-dia-${index}`}
+                  type="checkbox"
+                  name="dias"
+                  value={dia}
+                />
+                <label for={`curso-dia-${index}`}>{dia}</label>
+              </div>
+            ))}
+          </div>
+          <p id="curso-dias-error" class="field-error" hidden></p>
+        </fieldset>
+
+        <div class="field-pair">
+          <div class="field">
+            <label for="curso-hora-inicio">Hora inicio <span aria-hidden="true">*</span></label>
+            <input
+              id="curso-hora-inicio"
+              name="horaInicio"
+              type="time"
+              min="08:00"
+              max="21:00"
+              step="60"
+              value="18:00"
+              required
+              aria-describedby="curso-hora-inicio-error"
+            />
+            <p id="curso-hora-inicio-error" class="field-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="curso-hora-fin">Hora fin <span aria-hidden="true">*</span></label>
+            <input
+              id="curso-hora-fin"
+              name="horaFin"
+              type="time"
+              min="09:00"
+              max="22:00"
+              step="60"
+              value="20:00"
+              required
+              aria-describedby="curso-hora-fin-help curso-hora-fin-error"
+            />
+            <p id="curso-hora-fin-help" class="field-help">Duración: 1 a 4 horas (08:00–22:00).</p>
+            <p id="curso-hora-fin-error" class="field-error" hidden></p>
+          </div>
+        </div>
+
+        <div class="field-pair">
+          <div class="field">
+            <label for="curso-precio">Precio mensual (ARS) <span aria-hidden="true">*</span></label>
+            <input
+              id="curso-precio"
+              name="precio"
+              type="number"
+              inputmode="numeric"
+              min="5000"
+              max="500000"
+              step="1"
+              required
+              enterkeyhint="next"
+              aria-describedby="curso-precio-help curso-precio-error"
+            />
+            <p id="curso-precio-help" class="field-help">Entero entre 5.000 y 500.000.</p>
+            <p id="curso-precio-error" class="field-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="curso-cupo">Cupo máximo <span aria-hidden="true">*</span></label>
+            <input
+              id="curso-cupo"
+              name="cupoMaximo"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="30"
+              step="1"
+              value="10"
+              required
+              enterkeyhint="done"
+              aria-describedby="curso-cupo-help curso-cupo-error"
+            />
+            <p id="curso-cupo-help" class="field-help">Entre 1 y 30 personas.</p>
+            <p id="curso-cupo-error" class="field-error" hidden></p>
+          </div>
+        </div>
+
+        <div class="check-item activo-row">
+          <input id="curso-activo" name="activo" type="checkbox" checked />
+          <label for="curso-activo">Publicado en la portada (activo)</label>
+        </div>
+        <p id="curso-activo-error" class="field-error" hidden></p>
+
+        <div class="form-actions">
+          <button id="curso-submit" type="submit" class="btn btn-primary">
+            Crear curso
+          </button>
+          <button id="curso-reset" type="button" class="btn">
+            Limpiar
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card list-section" aria-labelledby="admin-cursos-titulo">
+      <div class="section-head">
+        <div>
+          <h2 id="admin-cursos-titulo">Cursos registrados</h2>
+          <p id="admin-cursos-meta" class="muted meta-line">Cargando cursos...</p>
+        </div>
+        <button type="button" id="admin-cursos-reload" class="btn btn-sm">
+          Recargar
+        </button>
+      </div>
+
+      <p id="admin-list-alert" class="alert alert-error" role="alert" hidden></p>
+      <p id="admin-list-status" class="alert alert-ok" role="status" aria-live="polite" hidden></p>
+
+      <div id="admin-cursos-list" class="cursos-list" aria-busy="true"></div>
+    </section>
+  </div>
+
+  <dialog id="confirm-delete-dialog" class="confirm-dialog" aria-labelledby="confirm-delete-title">
+    <h1 id="confirm-delete-title" class="dialog-title">Eliminar curso</h1>
+    <p id="confirm-delete-message" class="muted"></p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" value="cancel" class="btn" autofocus>Cancelar</button>
+      <button type="submit" value="confirm" class="btn btn-danger">Eliminar curso</button>
+    </form>
+  </dialog>
+</section>
+
+<script type="module" src="/scripts/admin-cursos.js"></script>
+
+<style>
+  .admin-panel { display: grid; gap: 1.25rem; }
+  .panel-grid {
+    display: grid; gap: 1.25rem; align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 60rem) {
+    .panel-grid { grid-template-columns: minmax(20rem, 25rem) minmax(0, 1fr); }
+  }
+  .form-section, .list-section { display: grid; gap: 1rem; }
+  .section-head {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 0.75rem;
+  }
+  .meta-line { font-size: 0.9rem; margin-block-start: 0.2rem; }
+  .curso-form { display: grid; gap: 0.95rem; }
+  .field-pair { display: grid; gap: 0.95rem; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); }
+  .field-help { font-size: 0.85rem; color: var(--color-text-muted); }
+  .field :where(input, textarea):user-invalid { border-color: var(--color-error); }
+  .field textarea { resize: vertical; min-block-size: 5rem; }
+  .dias-fieldset {
+    margin: 0; padding: 0.75rem; border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm); display: grid; gap: 0.6rem;
+  }
+  .dias-fieldset legend { font-weight: 600; font-size: 0.95rem; padding-inline: 0.3rem; }
+  .dias-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem 0.75rem; }
+  .check-item { display: inline-flex; align-items: center; gap: 0.5rem; min-block-size: 40px; }
+  .check-item input[type="checkbox"] { inline-size: 1.15rem; block-size: 1.15rem; margin: 0; flex-shrink: 0; }
+  .check-item label { cursor: pointer; font-weight: 500; }
+  .activo-row { padding-block: 0.15rem; }
+  .form-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; padding-block-start: 0.25rem; }
+  .btn-sm { min-block-size: 40px; padding: 0.4rem 0.85rem; font-size: 0.92rem; }
+  .cursos-list { display: grid; }
+
+  #admin-cursos-panel :global(.curso-row) {
+    display: grid; gap: 0.65rem; padding-block: 1rem;
+    border-block-start: 1px solid var(--color-border);
+  }
+  #admin-cursos-panel :global(.curso-row:first-child) { border-block-start: 0; padding-block-start: 0.25rem; }
+  #admin-cursos-panel :global(.curso-row:last-child) { padding-block-end: 0; }
+  #admin-cursos-panel :global(.curso-row-head) {
+    display: flex; flex-wrap: wrap; align-items: baseline;
+    justify-content: space-between; gap: 0.5rem 0.75rem;
+  }
+  #admin-cursos-panel :global(.curso-row-title) {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
+  }
+  #admin-cursos-panel :global(.curso-row-title h3) { font-size: 1.08rem; }
+  #admin-cursos-panel :global(.curso-precio) { font-weight: 700; font-variant-numeric: tabular-nums; }
+  #admin-cursos-panel :global(.curso-row-desc) { font-size: 0.93rem; }
+  #admin-cursos-panel :global(.curso-meta) {
+    display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem;
+    font-size: 0.9rem; color: var(--color-text-muted);
+  }
+  #admin-cursos-panel :global(.curso-row-actions) { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  #admin-cursos-panel :global(.curso-empty) { color: var(--color-text-muted); padding-block: 0.75rem; }
+
+  .confirm-dialog {
+    inline-size: min(calc(100% - 2rem), 26rem); padding: 1.5rem;
+    border: 1px solid var(--color-border); border-radius: var(--radius);
+    background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-sm);
+  }
+  .confirm-dialog[open] { display: grid; gap: 0.9rem; }
+  .confirm-dialog:modal { overscroll-behavior: contain; }
+  .confirm-dialog::backdrop {
+    background: rgb(38 28 21 / 0.45); overflow: hidden; overscroll-behavior: contain;
+  }
+  .dialog-title { font-size: 1.35rem; }
+  .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.6rem; padding-block-start: 0.4rem; }
+</style>
